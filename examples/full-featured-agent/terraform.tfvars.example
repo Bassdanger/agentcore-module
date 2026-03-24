@@ -1,0 +1,16 @@
+aws_region    = "us-east-1"
+name_prefix   = "full-agent"
+environment   = "dev"
+container_uri = "123456789012.dkr.ecr.us-east-1.amazonaws.com/my-agent:latest"
+
+apikey_credential_providers = [
+  {
+    name    = "example-api-key"
+    api_key = "your-api-key-here"
+  }
+]
+
+tags = {
+  Project = "full-featured-agent-demo"
+  Owner   = "platform-team"
+}

@@ -1,0 +1,9 @@
+aws_region    = "us-east-1"
+name_prefix   = "policy-demo"
+environment   = "dev"
+container_uri = "123456789012.dkr.ecr.us-east-1.amazonaws.com/my-agent:latest"
+
+tags = {
+  Project = "policy-engine-demo"
+  Owner   = "security-team"
+}
