@@ -4,11 +4,10 @@ environment                = "dev"
 orchestrator_container_uri = "123456789012.dkr.ecr.us-east-1.amazonaws.com/orchestrator:latest"
 specialist_container_uri   = "123456789012.dkr.ecr.us-east-1.amazonaws.com/specialist:latest"
 
-existing_vpc_id                     = "vpc-0123456789abcdef0"
-existing_vpc_cidr_blocks            = ["10.0.0.0/16", "10.0.0.0/16"]
-existing_private_subnet_ids         = ["subnet-0123456789abcdef0", "subnet-0fedcba9876543210"]
-existing_runtime_security_group_id  = "sg-0123456789abcdef0"
-existing_endpoint_security_group_id = "sg-0fedcba9876543210"
+existing_vpc_id             = "vpc-0123456789abcdef0"
+existing_vpc_cidr_blocks    = ["10.0.0.0/16", "10.0.0.0/16"]
+existing_private_subnet_ids = ["subnet-0123456789abcdef0", "subnet-0fedcba9876543210"]
+# Optional: omit both SG variables so the specialist module creates them.
 
 tags = {
   Project = "multi-agent-demo"

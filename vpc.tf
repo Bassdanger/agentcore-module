@@ -1,10 +1,66 @@
 # -----------------------------------------------------------------------------
-# VPC Interface Endpoints (PrivateLink) — existing VPC only
+# VPC — existing VPC only
 #
-# This branch expects a pre-provisioned VPC with two private subnets, two VPC
-# CIDR associations, runtime and endpoint security groups, and (when needed) an
-# S3 gateway endpoint on your private route tables.
+# Optional: create runtime + endpoint security groups when both
+# existing_*_security_group_id variables are null.
+#
+# Interface endpoints (PrivateLink) when create_vpc_endpoints is true. Ensure an
+# S3 gateway endpoint exists on private route tables if required by your setup.
 # -----------------------------------------------------------------------------
+
+resource "aws_security_group" "agent_runtime" {
+  count = local.create_agent_security_groups ? 1 : 0
+
+  name_prefix = "${local.name_prefix}-runtime-"
+  description = "AgentCore runtime - egress to VPC endpoints only"
+  vpc_id      = local.vpc_id
+
+  tags = merge(local.tags, {
+    Name = "${local.name_prefix}-runtime-sg"
+  })
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_security_group" "agent_endpoints" {
+  count = local.create_agent_security_groups ? 1 : 0
+
+  name_prefix = "${local.name_prefix}-vpce-"
+  description = "VPC endpoints - ingress from runtime SG on 443"
+  vpc_id      = local.vpc_id
+
+  tags = merge(local.tags, {
+    Name = "${local.name_prefix}-vpce-sg"
+  })
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_vpc_security_group_egress_rule" "agent_runtime_to_endpoints" {
+  count = local.create_agent_security_groups ? 1 : 0
+
+  security_group_id            = aws_security_group.agent_runtime[0].id
+  description                  = "HTTPS to VPC endpoints"
+  ip_protocol                  = "tcp"
+  from_port                    = 443
+  to_port                      = 443
+  referenced_security_group_id = aws_security_group.agent_endpoints[0].id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "agent_endpoints_from_runtime" {
+  count = local.create_agent_security_groups ? 1 : 0
+
+  security_group_id            = aws_security_group.agent_endpoints[0].id
+  description                  = "HTTPS from runtime"
+  ip_protocol                  = "tcp"
+  from_port                    = 443
+  to_port                      = 443
+  referenced_security_group_id = aws_security_group.agent_runtime[0].id
+}
 
 locals {
   should_create_endpoints = var.create_vpc_endpoints && var.existing_vpc_id != ""

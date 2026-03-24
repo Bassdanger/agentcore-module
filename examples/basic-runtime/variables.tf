@@ -42,11 +42,13 @@ variable "existing_private_subnet_ids" {
 }
 
 variable "existing_runtime_security_group_id" {
-  description = "Security group for the agent runtime ENIs."
+  description = "Optional. Security group for runtime ENIs; omit with existing_endpoint_security_group_id to let the module create both."
   type        = string
+  default     = null
 }
 
 variable "existing_endpoint_security_group_id" {
-  description = "Security group for interface VPC endpoints."
+  description = "Optional. Security group for interface VPC endpoints; omit with existing_runtime_security_group_id to let the module create both."
   type        = string
+  default     = null
 }

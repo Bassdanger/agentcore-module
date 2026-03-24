@@ -138,22 +138,30 @@ variable "existing_private_subnet_ids" {
 }
 
 variable "existing_runtime_security_group_id" {
-  description = "Security group ID attached to the AgentCore runtime ENIs (egress to the endpoint security group on 443)."
+  description = "Security group for AgentCore runtime ENIs. Leave null (with existing_endpoint_security_group_id also null) to create a pair of security groups in the VPC automatically."
   type        = string
-
-  validation {
-    condition     = can(regex("^sg-", var.existing_runtime_security_group_id))
-    error_message = "existing_runtime_security_group_id must be a security group ID (sg-...)."
-  }
+  default     = null
 }
 
 variable "existing_endpoint_security_group_id" {
-  description = "Security group ID for interface VPC endpoints (ingress TCP 443 from the runtime security group)."
+  description = "Security group for interface VPC endpoints. Leave null (with existing_runtime_security_group_id also null) to create a pair automatically."
   type        = string
+  default     = null
+}
 
-  validation {
-    condition     = can(regex("^sg-", var.existing_endpoint_security_group_id))
-    error_message = "existing_endpoint_security_group_id must be a security group ID (sg-...)."
+check "agent_security_groups_consistent" {
+  assert {
+    condition = (
+      var.existing_runtime_security_group_id == null && var.existing_endpoint_security_group_id == null
+      ) || (
+      var.existing_runtime_security_group_id != null
+      && var.existing_endpoint_security_group_id != null
+      && var.existing_runtime_security_group_id != ""
+      && var.existing_endpoint_security_group_id != ""
+      && can(regex("^sg-", var.existing_runtime_security_group_id))
+      && can(regex("^sg-", var.existing_endpoint_security_group_id))
+    )
+    error_message = "Either omit both existing_runtime_security_group_id and existing_endpoint_security_group_id (module creates them), or set both to non-empty sg-... IDs."
   }
 }
 

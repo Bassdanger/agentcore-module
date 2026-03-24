@@ -35,9 +35,13 @@ variable "existing_private_subnet_ids" {
 }
 
 variable "existing_runtime_security_group_id" {
-  type = string
+  description = "Optional; omit with existing_endpoint_security_group_id to create both in the VPC."
+  type        = string
+  default     = null
 }
 
 variable "existing_endpoint_security_group_id" {
-  type = string
+  description = "Optional; omit with existing_runtime_security_group_id to create both in the VPC."
+  type        = string
+  default     = null
 }
