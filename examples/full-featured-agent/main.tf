@@ -2,7 +2,7 @@
 # Full-Featured Agent Example
 #
 # Deploys a complete AgentCore stack with all features enabled:
-#   - Agent runtime + endpoint in a private VPC
+#   - Agent runtime + endpoint in an existing private VPC
 #   - MCP Gateway with a Lambda target
 #   - Memory with SEMANTIC strategy
 #   - Browser tool + Code interpreter
@@ -105,21 +105,17 @@ module "agentcore" {
   name_prefix = var.name_prefix
   environment = var.environment
 
-  # VPC -- use existing or create new
-  create_vpc                          = var.existing_vpc_id == null
-  create_vpc_endpoints                = var.existing_vpc_id == null
-  vpc_cidr                            = var.vpc_cidr
-  vpc_az_count                        = 2
+  create_vpc_endpoints                = true
   existing_vpc_id                     = var.existing_vpc_id
-  existing_vpc_cidr_block             = var.existing_vpc_cidr_block
+  existing_vpc_cidr_blocks            = var.existing_vpc_cidr_blocks
   existing_private_subnet_ids         = var.existing_private_subnet_ids
   existing_runtime_security_group_id  = var.existing_runtime_security_group_id
   existing_endpoint_security_group_id = var.existing_endpoint_security_group_id
 
   # Runtime
-  create_runtime          = true
-  create_runtime_endpoint = true
-  runtime_container_uri   = var.container_uri
+  create_runtime           = true
+  create_runtime_endpoint  = true
+  runtime_container_uri    = var.container_uri
   ecr_image_tag_mutability = "MUTABLE"
 
   # Gateway

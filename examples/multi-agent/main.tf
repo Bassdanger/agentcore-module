@@ -39,12 +39,9 @@ module "specialist" {
   name_prefix = "${var.name_prefix}-spec"
   environment = var.environment
 
-  create_vpc                          = var.existing_vpc_id == null
-  create_vpc_endpoints                = var.existing_vpc_id == null
-  vpc_cidr                            = var.vpc_cidr
-  vpc_az_count                        = 2
+  create_vpc_endpoints                = true
   existing_vpc_id                     = var.existing_vpc_id
-  existing_vpc_cidr_block             = var.existing_vpc_cidr_block
+  existing_vpc_cidr_blocks            = var.existing_vpc_cidr_blocks
   existing_private_subnet_ids         = var.existing_private_subnet_ids
   existing_runtime_security_group_id  = var.existing_runtime_security_group_id
   existing_endpoint_security_group_id = var.existing_endpoint_security_group_id
@@ -79,10 +76,9 @@ module "orchestrator" {
   name_prefix = "${var.name_prefix}-orch"
   environment = var.environment
 
-  create_vpc           = false
-  create_vpc_endpoints = false
+  create_vpc_endpoints                = false
   existing_vpc_id                     = module.specialist.vpc_id
-  existing_vpc_cidr_block             = var.existing_vpc_cidr_block != null ? var.existing_vpc_cidr_block : var.vpc_cidr
+  existing_vpc_cidr_blocks            = module.specialist.vpc_cidr_blocks
   existing_private_subnet_ids         = module.specialist.private_subnet_ids
   existing_runtime_security_group_id  = module.specialist.runtime_security_group_id
   existing_endpoint_security_group_id = module.specialist.endpoint_security_group_id
@@ -97,8 +93,8 @@ module "orchestrator" {
   create_ecr = false
 
   runtime_environment_variables = {
-    AGENT_ROLE              = "orchestrator"
-    SPECIALIST_RUNTIME_ARN  = module.specialist.agent_runtime_arn
+    AGENT_ROLE             = "orchestrator"
+    SPECIALIST_RUNTIME_ARN = module.specialist.agent_runtime_arn
   }
 
   create_gateway          = false

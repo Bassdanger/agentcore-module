@@ -71,7 +71,7 @@ resource "aws_cloudwatch_log_delivery_destination" "runtime_logs" {
 resource "aws_cloudwatch_log_delivery" "runtime_logs" {
   count = local.runtime_log_delivery ? 1 : 0
 
-  delivery_source_name  = aws_cloudwatch_log_delivery_source.runtime_logs[0].name
+  delivery_source_name     = aws_cloudwatch_log_delivery_source.runtime_logs[0].name
   delivery_destination_arn = aws_cloudwatch_log_delivery_destination.runtime_logs[0].arn
 
   tags = local.tags
@@ -94,7 +94,7 @@ resource "aws_cloudwatch_log_delivery_source" "runtime_traces" {
 resource "aws_cloudwatch_log_delivery_destination" "runtime_traces" {
   count = local.runtime_tracing ? 1 : 0
 
-  name                    = "${local.name_prefix}-runtime-traces-dest"
+  name                      = "${local.name_prefix}-runtime-traces-dest"
   delivery_destination_type = "XRAY"
 
   tags = local.tags
@@ -103,7 +103,7 @@ resource "aws_cloudwatch_log_delivery_destination" "runtime_traces" {
 resource "aws_cloudwatch_log_delivery" "runtime_traces" {
   count = local.runtime_tracing ? 1 : 0
 
-  delivery_source_name    = aws_cloudwatch_log_delivery_source.runtime_traces[0].name
+  delivery_source_name     = aws_cloudwatch_log_delivery_source.runtime_traces[0].name
   delivery_destination_arn = aws_cloudwatch_log_delivery_destination.runtime_traces[0].arn
 
   tags = local.tags
@@ -152,7 +152,7 @@ resource "aws_cloudwatch_log_delivery_destination" "identity_logs" {
 resource "aws_cloudwatch_log_delivery" "identity_logs" {
   count = local.identity_log_delivery ? 1 : 0
 
-  delivery_source_name    = aws_cloudwatch_log_delivery_source.identity_logs[0].name
+  delivery_source_name     = aws_cloudwatch_log_delivery_source.identity_logs[0].name
   delivery_destination_arn = aws_cloudwatch_log_delivery_destination.identity_logs[0].arn
 
   tags = local.tags
@@ -175,7 +175,7 @@ resource "aws_cloudwatch_log_delivery_source" "identity_traces" {
 resource "aws_cloudwatch_log_delivery_destination" "identity_traces" {
   count = local.identity_tracing ? 1 : 0
 
-  name                    = "${local.name_prefix}-identity-traces-dest"
+  name                      = "${local.name_prefix}-identity-traces-dest"
   delivery_destination_type = "XRAY"
 
   tags = local.tags
@@ -184,7 +184,7 @@ resource "aws_cloudwatch_log_delivery_destination" "identity_traces" {
 resource "aws_cloudwatch_log_delivery" "identity_traces" {
   count = local.identity_tracing ? 1 : 0
 
-  delivery_source_name    = aws_cloudwatch_log_delivery_source.identity_traces[0].name
+  delivery_source_name     = aws_cloudwatch_log_delivery_source.identity_traces[0].name
   delivery_destination_arn = aws_cloudwatch_log_delivery_destination.identity_traces[0].arn
 
   tags = local.tags

@@ -15,12 +15,6 @@ variable "environment" {
   default     = "dev"
 }
 
-variable "vpc_cidr" {
-  description = "VPC CIDR block (used when creating a new VPC)."
-  type        = string
-  default     = "10.0.0.0/16"
-}
-
 variable "container_uri" {
   description = "ECR container image URI for the agent runtime."
   type        = string
@@ -32,34 +26,27 @@ variable "tags" {
   default     = {}
 }
 
-# --- Existing VPC support ---
-
 variable "existing_vpc_id" {
-  description = "Existing VPC ID. Set to null to create a new VPC."
+  description = "Existing VPC ID."
   type        = string
-  default     = null
 }
 
-variable "existing_vpc_cidr_block" {
-  description = "CIDR block of the existing VPC."
-  type        = string
-  default     = null
+variable "existing_vpc_cidr_blocks" {
+  description = "Two CIDR strings for the VPC (primary + secondary, or repeat the sole CIDR twice)."
+  type        = list(string)
 }
 
 variable "existing_private_subnet_ids" {
-  description = "List of existing private subnet IDs."
+  description = "Exactly two private subnet IDs in the VPC."
   type        = list(string)
-  default     = []
 }
 
 variable "existing_runtime_security_group_id" {
-  description = "Existing security group ID for the runtime."
+  description = "Security group for the agent runtime ENIs."
   type        = string
-  default     = null
 }
 
 variable "existing_endpoint_security_group_id" {
-  description = "Existing security group ID for VPC endpoints."
+  description = "Security group for interface VPC endpoints."
   type        = string
-  default     = null
 }

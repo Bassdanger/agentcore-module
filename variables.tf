@@ -33,12 +33,6 @@ variable "tags" {
 # Feature Toggles
 # -----------------------------------------------------------------------------
 
-variable "create_vpc" {
-  description = "Whether to create a new VPC. Set to false to use existing VPC resources."
-  type        = bool
-  default     = true
-}
-
 variable "create_vpc_endpoints" {
   description = "Whether to create VPC endpoints. Set to false if endpoints already exist in the VPC."
   type        = bool
@@ -106,65 +100,61 @@ variable "create_identity" {
 }
 
 # -----------------------------------------------------------------------------
-# VPC Configuration
+# VPC Configuration (existing VPC only — two private subnets, two VPC CIDR ranges)
 # -----------------------------------------------------------------------------
 
-variable "vpc_cidr" {
-  description = "CIDR block for the VPC when create_vpc is true."
-  type        = string
-  default     = "10.0.0.0/16"
-
-  validation {
-    condition     = can(cidrhost(var.vpc_cidr, 0))
-    error_message = "vpc_cidr must be a valid CIDR block."
-  }
-}
-
-variable "vpc_az_count" {
-  description = "Number of availability zones to deploy subnets across."
-  type        = number
-  default     = 2
-
-  validation {
-    condition     = var.vpc_az_count >= 2 && var.vpc_az_count <= 4
-    error_message = "vpc_az_count must be between 2 and 4."
-  }
-}
-
-variable "vpc_private_subnet_newbits" {
-  description = "Number of additional bits to add to the VPC CIDR for private subnets (cidrsubnet newbits)."
-  type        = number
-  default     = 8
-}
-
 variable "existing_vpc_id" {
-  description = "ID of an existing VPC when create_vpc is false."
+  description = "ID of the existing VPC to deploy into."
   type        = string
-  default     = null
+
+  validation {
+    condition     = var.existing_vpc_id != "" && can(regex("^vpc-", var.existing_vpc_id))
+    error_message = "existing_vpc_id must be a non-empty VPC ID (e.g. vpc-0123456789abcdef0)."
+  }
 }
 
-variable "existing_vpc_cidr_block" {
-  description = "CIDR block of the existing VPC when create_vpc is false."
-  type        = string
-  default     = null
+variable "existing_vpc_cidr_blocks" {
+  description = "Exactly two CIDR strings for the VPC. Use the primary and secondary VPC CIDR associations when both exist; if the VPC has only one association, repeat the same CIDR twice for validation."
+  type        = list(string)
+
+  validation {
+    condition = length(var.existing_vpc_cidr_blocks) == 2 && alltrue([
+      for c in var.existing_vpc_cidr_blocks : can(cidrhost(c, 0))
+    ])
+    error_message = "existing_vpc_cidr_blocks must contain exactly two valid CIDR strings."
+  }
 }
 
 variable "existing_private_subnet_ids" {
-  description = "List of existing private subnet IDs when create_vpc is false."
+  description = "Exactly two existing private subnet IDs (one per AZ) for interface endpoints and the agent runtime."
   type        = list(string)
-  default     = []
+
+  validation {
+    condition = length(var.existing_private_subnet_ids) == 2 && alltrue([
+      for id in var.existing_private_subnet_ids : can(regex("^subnet-", id))
+    ])
+    error_message = "existing_private_subnet_ids must contain exactly two subnet IDs (e.g. subnet-...)."
+  }
 }
 
 variable "existing_runtime_security_group_id" {
-  description = "Existing security group ID for the runtime when create_vpc is false."
+  description = "Security group ID attached to the AgentCore runtime ENIs (egress to the endpoint security group on 443)."
   type        = string
-  default     = null
+
+  validation {
+    condition     = can(regex("^sg-", var.existing_runtime_security_group_id))
+    error_message = "existing_runtime_security_group_id must be a security group ID (sg-...)."
+  }
 }
 
 variable "existing_endpoint_security_group_id" {
-  description = "Existing security group ID for VPC endpoints when create_vpc is false."
+  description = "Security group ID for interface VPC endpoints (ingress TCP 443 from the runtime security group)."
   type        = string
-  default     = null
+
+  validation {
+    condition     = can(regex("^sg-", var.existing_endpoint_security_group_id))
+    error_message = "existing_endpoint_security_group_id must be a security group ID (sg-...)."
+  }
 }
 
 # -----------------------------------------------------------------------------
@@ -259,7 +249,7 @@ variable "runtime_authorizer_type" {
 variable "runtime_authorizer_configuration" {
   description = "Custom JWT authorizer configuration for the runtime."
   type = object({
-    discovery_url   = string
+    discovery_url    = string
     allowed_audience = list(string)
   })
   default = null
@@ -311,7 +301,7 @@ variable "gateway_authorizer_type" {
 variable "gateway_jwt_configuration" {
   description = "JWT authorizer configuration for the gateway when using CUSTOM_JWT."
   type = object({
-    discovery_url   = string
+    discovery_url    = string
     allowed_audience = list(string)
   })
   default = null
@@ -392,11 +382,11 @@ variable "memory_event_expiry_days" {
 variable "memory_strategies" {
   description = "List of memory strategy configurations."
   type = list(object({
-    name             = string
-    type             = string
-    description      = optional(string, "")
-    namespaces       = optional(list(string), [])
-    configuration    = optional(map(string), {})
+    name          = string
+    type          = string
+    description   = optional(string, "")
+    namespaces    = optional(list(string), [])
+    configuration = optional(map(string), {})
   }))
   default = []
 
@@ -453,12 +443,12 @@ variable "workload_identity_name" {
 variable "oauth2_credential_providers" {
   description = "List of OAuth2 credential provider configurations."
   type = list(object({
-    name          = string
+    name                       = string
     credential_provider_vendor = string
-    client_id     = string
-    client_secret = string
-    issuer_url    = optional(string, null)
-    scopes        = optional(list(string), [])
+    client_id                  = string
+    client_secret              = string
+    issuer_url                 = optional(string, null)
+    scopes                     = optional(list(string), [])
   }))
   default   = []
   sensitive = true

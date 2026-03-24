@@ -1,9 +1,9 @@
 # -----------------------------------------------------------------------------
 # Basic Runtime Example
 #
-# Deploys a single AgentCore agent runtime in a private VPC with all required
-# supporting infrastructure (KMS, ECR, IAM).
-# Supports either creating a new VPC or using an existing one.
+# Deploys a single AgentCore agent runtime into an existing VPC (two private
+# subnets and two VPC CIDR values) with KMS, ECR, IAM, and optional interface
+# endpoints managed by the module.
 # -----------------------------------------------------------------------------
 
 terraform {
@@ -35,13 +35,10 @@ module "agentcore" {
   name_prefix = var.name_prefix
   environment = var.environment
 
-  # VPC -- use existing or create new
-  create_vpc                          = var.existing_vpc_id == null
-  create_vpc_endpoints                = var.existing_vpc_id == null
-  vpc_cidr                            = var.vpc_cidr
-  vpc_az_count                        = 2
+  # Existing VPC only (two private subnets, two VPC CIDR strings)
+  create_vpc_endpoints                = true
   existing_vpc_id                     = var.existing_vpc_id
-  existing_vpc_cidr_block             = var.existing_vpc_cidr_block
+  existing_vpc_cidr_blocks            = var.existing_vpc_cidr_blocks
   existing_private_subnet_ids         = var.existing_private_subnet_ids
   existing_runtime_security_group_id  = var.existing_runtime_security_group_id
   existing_endpoint_security_group_id = var.existing_endpoint_security_group_id

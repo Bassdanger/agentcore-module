@@ -12,6 +12,11 @@ output "private_subnet_ids" {
   value       = local.private_subnet_ids
 }
 
+output "vpc_cidr_blocks" {
+  description = "CIDR blocks supplied for the existing VPC (two entries)."
+  value       = var.existing_vpc_cidr_blocks
+}
+
 output "runtime_security_group_id" {
   description = "ID of the runtime security group."
   value       = local.runtime_sg_id

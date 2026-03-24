@@ -2,7 +2,7 @@
 # Gateway with Policy Engine Example
 #
 # Demonstrates the AgentCore Policy Engine feature using Cedar policies to
-# control agent-to-tool interactions. Supports using an existing VPC.
+# control agent-to-tool interactions. Requires an existing VPC.
 # -----------------------------------------------------------------------------
 
 terraform {
@@ -103,13 +103,9 @@ module "agentcore" {
   name_prefix = var.name_prefix
   environment = var.environment
 
-  # VPC -- use existing or create new
-  create_vpc                          = var.existing_vpc_id == null
-  create_vpc_endpoints                = var.existing_vpc_id == null
-  vpc_cidr                            = var.vpc_cidr
-  vpc_az_count                        = 2
+  create_vpc_endpoints                = true
   existing_vpc_id                     = var.existing_vpc_id
-  existing_vpc_cidr_block             = var.existing_vpc_cidr_block
+  existing_vpc_cidr_blocks            = var.existing_vpc_cidr_blocks
   existing_private_subnet_ids         = var.existing_private_subnet_ids
   existing_runtime_security_group_id  = var.existing_runtime_security_group_id
   existing_endpoint_security_group_id = var.existing_endpoint_security_group_id
